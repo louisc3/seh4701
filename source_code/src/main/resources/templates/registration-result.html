@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Result - EV Seminar</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <div class="auth-wrapper" style="max-width: 560px;">
+        <div class="auth-card" style="text-align: center;">
+
+            <!-- Success Registration -->
+            <div th:if="${registration.status == 'Success'}">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #00C853, #69F0AE); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 36px; color: #fff;">
+                    &#10004;
+                </div>
+                <h2 style="color: #1B2631; margin-bottom: 8px;">Registration Successful!</h2>
+                <p style="color: #607D8B; margin-bottom: 24px;">
+                    You have successfully registered for the EV seminar.
+                    A confirmation email has been sent to your email address.
+                </p>
+            </div>
+
+            <!-- Waitlist Registration -->
+            <div th:if="${registration.status == 'Wait'}">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #FF9800, #FFB74D); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 36px; color: #fff;">
+                    &#9203;
+                </div>
+                <h2 style="color: #1B2631; margin-bottom: 8px;">Added to Waitlist</h2>
+                <p style="color: #607D8B; margin-bottom: 24px;">
+                    The seminar is currently full. You have been added to the waitlist.
+                    We will notify you by email if a seat becomes available.
+                </p>
+            </div>
+
+            <!-- Registration Details Card -->
+            <div style="background: #F5F7FA; border-radius: 12px; padding: 24px; text-align: left; margin: 24px 0;">
+                <h4 style="margin: 0 0 16px 0; color: #1B2631; font-size: 16px;">Registration Details</h4>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr style="border-bottom: 1px solid #E8ECF0;">
+                        <td style="padding: 10px 0; color: #90A4AE; font-size: 14px;">Registration ID</td>
+                        <td style="padding: 10px 0; font-weight: 700; color: #1B2631; text-align: right;" th:text="'#' + ${registration.registrationId}">#1</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #E8ECF0;">
+                        <td style="padding: 10px 0; color: #90A4AE; font-size: 14px;">EV Model</td>
+                        <td style="padding: 10px 0; font-weight: 700; color: #1B2631; text-align: right;" th:text="${registration.vehicle.modelNumber}">Model</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #E8ECF0;">
+                        <td style="padding: 10px 0; color: #90A4AE; font-size: 14px;">Seats Reserved</td>
+                        <td style="padding: 10px 0; font-weight: 700; color: #1B2631; text-align: right;" th:text="${registration.seatsReserved}">1</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid #E8ECF0;">
+                        <td style="padding: 10px 0; color: #90A4AE; font-size: 14px;">Status</td>
+                        <td style="padding: 10px 0; text-align: right;">
+                            <span th:if="${registration.status == 'Success'}"
+                                  style="display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #E8F5E9; color: #2E7D32;">
+                                Confirmed
+                            </span>
+                            <span th:if="${registration.status == 'Wait'}"
+                                  style="display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #FFF3E0; color: #E65100;">
+                                Waitlist
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 10px 0; color: #90A4AE; font-size: 14px;">Registered On</td>
+                        <td style="padding: 10px 0; font-weight: 700; color: #1B2631; text-align: right;" th:text="${#temporals.format(registration.registrationDate, 'yyyy-MM-dd HH:mm')}">Date</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <a th:href="@{/seminar/history}" class="btn btn-primary" style="flex: 1;">
+                    View My Bookings
+                </a>
+                <a th:href="@{/seminar/vehicles}" class="btn btn-secondary" style="flex: 1;">
+                    Browse More
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

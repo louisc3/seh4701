@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - EV Seminar</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <div class="auth-wrapper" style="max-width: 480px;">
+        <div class="auth-card" style="text-align: center;">
+            <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #EF5350, #FF8A80); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 36px; color: #fff;">
+                &#9888;
+            </div>
+            <h2 style="color: #1B2631; margin-bottom: 8px;">Oops! Something went wrong</h2>
+            <p style="color: #90A4AE; margin-bottom: 28px;" th:text="${error != null} ? ${error} : 'An unexpected error occurred. Please try again later.'">Error message</p>
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <a href="/" class="btn btn-primary">Back to Home</a>
+                <a href="/seminar/vehicles" class="btn btn-secondary">Browse Seminars</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

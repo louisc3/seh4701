@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EV Seminars - Browse</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <div class="container">
+        <h2 class="page-title">Available EV Seminars</h2>
+
+        <!-- Success/Error Messages -->
+        <div th:if="${message}" class="alert alert-success">
+            <span>&#10004;</span> <span th:text="${message}">Success</span>
+        </div>
+        <div th:if="${error}" class="alert alert-danger">
+            <span>&#9888;</span> <span th:text="${error}">Error</span>
+        </div>
+
+        <div th:if="${vehicles != null and !vehicles.isEmpty()}" class="vehicle-grid">
+            <div th:each="vehicle : ${vehicles}" class="vehicle-card">
+                <!-- Vehicle Image Area -->
+                <div class="vehicle-img-wrapper">
+                    <img th:if="${vehicle.pictureUrl != null and !vehicle.pictureUrl.isEmpty()}"
+                         th:src="${vehicle.pictureUrl}"
+                         th:alt="${vehicle.modelNumber}"
+                         class="vehicle-img"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <span class="ev-icon"
+                          th:style="${vehicle.pictureUrl != null and !vehicle.pictureUrl.isEmpty()} ? 'display:none' : ''">&#128664;</span>
+                </div>
+
+                <!-- Vehicle Info -->
+                <div class="vehicle-info">
+                    <div class="vehicle-name" th:text="${vehicle.modelNumber}">EV Model</div>
+                    <div class="vehicle-desc" th:text="${vehicle.description}">Description</div>
+
+                    <div class="vehicle-price">
+                        <span class="currency">HK$</span>
+                        <span th:text="${#numbers.formatDecimal(vehicle.unitPrice, 1, 0)}">0</span>
+                    </div>
+
+                    <div class="vehicle-meta">
+                        <div class="vehicle-meta-item">
+                            <span class="label">Seminar Date</span>
+                            <span class="value" th:text="${#temporals.format(vehicle.seminarDate, 'yyyy-MM-dd HH:mm')}">2026-05-01</span>
+                        </div>
+                        <div class="vehicle-meta-item">
+                            <span class="label">Max Seats</span>
+                            <span class="value" th:text="${vehicle.maxSeats}">50</span>
+                        </div>
+                        <div class="vehicle-meta-item">
+                            <span class="label">Available</span>
+                            <span class="value" th:text="${vehicle.maxSeats - vehicle.currentSeats}"
+                                  th:classappend="${(vehicle.maxSeats - vehicle.currentSeats) <= 0} ? 'seats-full' : ''">50</span>
+                        </div>
+                        <div class="vehicle-meta-item" th:if="${vehicle.featureFunctions != null}">
+                            <span class="label">Features</span>
+                            <span class="value" th:text="${vehicle.featureFunctions}">Features</span>
+                        </div>
+                    </div>
+
+                    <a th:href="@{/seminar/register/{id}(id=${vehicle.vehicleId})}"
+                       class="btn btn-primary btn-block">
+                        Register Now &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${vehicles == null or vehicles.isEmpty()}" class="card empty-state">
+            <div class="empty-icon">&#128664;</div>
+            <p>No seminars available at the moment. Please check back later.</p>
+            <a th:href="@{/}" class="btn btn-outline">Back to Home</a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+    <!-- Chatbot Widget -->
+    <div th:replace="~{fragments/chatbot :: chatbot}"></div>
+</body>
+</html>

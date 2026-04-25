@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EV Seminar Registration System</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Experience the Future of <span class="accent">Electric Driving</span></h1>
+        <p>
+            Join exclusive seminars hosted by one of China's leading EV manufacturers.
+            Discover cutting-edge electric vehicles, meet industry experts, and secure your seat today.
+        </p>
+        <a th:href="@{/seminar/vehicles}" class="hero-cta">
+            Browse Seminars &rarr;
+        </a>
+    </section>
+
+    <!-- Features Section -->
+    <div class="container">
+        <h2 class="page-title">Why Attend Our Seminars?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">&#128663;</div>
+                <h3>Latest EV Models</h3>
+                <p>Get hands-on experience with the newest electric vehicles from leading manufacturers including BYD, Tesla, and Panasonic.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#127891;</div>
+                <h3>Expert Presentations</h3>
+                <p>Learn from industry experts about EV technology, battery innovations, and the future of sustainable transportation.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">&#127919;</div>
+                <h3>Exclusive Offers</h3>
+                <p>Seminar attendees receive exclusive pricing and early access to new EV models before public release.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Seminars Preview -->
+    <div class="container">
+        <h2 class="page-title">Upcoming Seminars</h2>
+        <div th:if="${upcomingVehicles != null and !upcomingVehicles.isEmpty()}" class="vehicle-grid">
+            <div th:each="vehicle, iterStat : ${upcomingVehicles}" th:if="${iterStat.index < 3}" class="vehicle-card">
+                <div class="vehicle-img-wrapper">
+                    <span class="ev-icon">&#128664;</span>
+                </div>
+                <div class="vehicle-info">
+                    <div class="vehicle-name" th:text="${vehicle.modelNumber}">EV Model X</div>
+                    <div class="vehicle-desc" th:text="${vehicle.description}">High-performance electric vehicle</div>
+                    <div class="vehicle-price">
+                        <span class="currency">HK$</span> <span th:text="${#numbers.formatDecimal(vehicle.unitPrice, 1, 0)}">0</span>
+                    </div>
+                    <div class="vehicle-meta">
+                        <div class="vehicle-meta-item">
+                            <span class="label">Seminar Date</span>
+                            <span class="value" th:text="${#temporals.format(vehicle.seminarDate, 'yyyy-MM-dd HH:mm')}">2026-05-01</span>
+                        </div>
+                        <div class="vehicle-meta-item">
+                            <span class="label">Max Seats</span>
+                            <span class="value" th:text="${vehicle.maxSeats}">50</span>
+                        </div>
+                    </div>
+                    <a th:href="@{/seminar/register/{id}(id=${vehicle.vehicleId})}" class="btn btn-primary btn-block">
+                        Register Now &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div th:if="${upcomingVehicles == null or upcomingVehicles.isEmpty()}" class="card empty-state">
+            <div class="empty-icon">&#128197;</div>
+            <p>No upcoming seminars at the moment. Please check back later.</p>
+        </div>
+        <div style="text-align: center; margin-top: 32px;">
+            <a th:href="@{/seminar/vehicles}" class="btn btn-outline btn-lg">View All Seminars</a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+    <!-- Chatbot Widget -->
+    <div th:replace="~{fragments/chatbot :: chatbot}"></div>
+</body>
+</html>

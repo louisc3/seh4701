@@ -1,0 +1,15 @@
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/controller/HomeController.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/repository/ElectricVehicleRepository.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/util/SHA256Util.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/service/EmailService.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/model/Customer.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/EvSeminarApplication.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/service/CustomerService.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/repository/CustomerRepository.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/repository/SeminarRegistrationRepository.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/controller/AdminController.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/controller/SeminarController.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/controller/CustomerController.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/model/ElectricVehicle.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/model/SeminarRegistration.java
+/Users/chochailouischeng/Library/Mobile Documents/com~apple~CloudDocs/SEHS4701/SEHS4701_GroupProject_B01_G06/source_code/src/main/java/com/evseminar/service/SeminarService.java

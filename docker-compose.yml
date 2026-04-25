@@ -1,0 +1,63 @@
+# ============================================================
+# Docker Compose - EV Seminar Registration System
+# SEHS4701 Group B01_G06
+# Members: 24044918S, 24060353S, 24059643S, 24045141S, 24060501S, 24049674S
+# ============================================================
+# Usage:
+#   docker-compose up --build -d
+#   docker-compose down
+# ============================================================
+
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: ev_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: 888@jzy.com
+      MYSQL_DATABASE: ev_seminar_db
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/01_create_database.sql:/docker-entrypoint-initdb.d/01_create_database.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p888@jzy.com"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: ev_app
+    ports:
+      - "8080:8080"
+    environment:
+      - db.url=mysql:3306
+      - db.username=root
+      - db.password=888@jzy.com
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: on-failure
+
+  # A temporary container to wait for the app to start and then import sample data
+  data-importer:
+    image: mysql:8.0
+    container_name: ev_data_importer
+    depends_on:
+      - app
+    volumes:
+      - ./database/02_sample_data.sql:/tmp/02_sample_data.sql
+    command: >
+      bash -c "
+      echo 'Waiting for Spring Boot app to initialize database tables (approx 15 seconds)...' &&
+      sleep 15 &&
+      echo 'Importing sample data...' &&
+      mysql -h mysql -u root -p888@jzy.com ev_seminar_db < /tmp/02_sample_data.sql &&
+      echo 'Sample data imported successfully!'
+      "
+
+volumes:
+  mysql_data:

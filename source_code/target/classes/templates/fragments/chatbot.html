@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="chatbot">
+    <!-- Chatbot Toggle Button -->
+    <div class="chatbot-toggle" onclick="toggleChatbot()" style="position:fixed;bottom:24px;right:24px;width:56px;height:56px;background:linear-gradient(135deg,#00C853,#69F0AE);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px rgba(0,200,83,0.4);z-index:9999;font-size:24px;transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+        &#128172;
+    </div>
+
+    <!-- Chatbot Panel -->
+    <div id="chatbotPanel" style="position:fixed;bottom:90px;right:24px;width:380px;max-height:520px;background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(0,0,0,0.15);z-index:9999;display:none;flex-direction:column;overflow:hidden;">
+        <!-- Header -->
+        <div style="background:linear-gradient(135deg,#1B2631,#263238);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:36px;height:36px;background:linear-gradient(135deg,#00C853,#69F0AE);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;">&#129302;</div>
+                <div>
+                    <div style="color:#fff;font-weight:700;font-size:15px;">EV Assistant</div>
+                    <div style="color:#69F0AE;font-size:11px;font-weight:500;">Online</div>
+                </div>
+            </div>
+            <span onclick="toggleChatbot()" style="color:#78909C;cursor:pointer;font-size:22px;line-height:1;">&times;</span>
+        </div>
+
+        <!-- Messages -->
+        <div id="chatMessages" style="flex:1;overflow-y:auto;padding:16px;min-height:300px;max-height:360px;background:#F5F7FA;">
+            <!-- Welcome Message -->
+            <div class="chat-msg bot" style="display:flex;margin-bottom:12px;">
+                <div style="background:#fff;padding:12px 16px;border-radius:4px 16px 16px 16px;max-width:85%;font-size:14px;color:#37474F;line-height:1.5;box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+                    Hello! I'm your EV Seminar Assistant. How can I help you today?
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+                        <button onclick="sendQuickReply('What seminars are available?')" style="padding:6px 12px;border:1px solid #00C853;background:#E8F5E9;color:#2E7D32;border-radius:20px;font-size:12px;cursor:pointer;font-weight:500;">Available Seminars</button>
+                        <button onclick="sendQuickReply('How to register?')" style="padding:6px 12px;border:1px solid #00C853;background:#E8F5E9;color:#2E7D32;border-radius:20px;font-size:12px;cursor:pointer;font-weight:500;">How to Register</button>
+                        <button onclick="sendQuickReply('How to cancel?')" style="padding:6px 12px;border:1px solid #00C853;background:#E8F5E9;color:#2E7D32;border-radius:20px;font-size:12px;cursor:pointer;font-weight:500;">Cancel Booking</button>
+                        <button onclick="sendQuickReply('What is the waitlist?')" style="padding:6px 12px;border:1px solid #00C853;background:#E8F5E9;color:#2E7D32;border-radius:20px;font-size:12px;cursor:pointer;font-weight:500;">Waitlist Info</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div style="padding:12px 16px;border-top:1px solid #E8ECF0;display:flex;gap:8px;background:#fff;">
+            <input type="text" id="chatInput" placeholder="Type a message..." onkeypress="if(event.key==='Enter')sendMessage()" style="flex:1;padding:10px 14px;border:1px solid #E0E0E0;border-radius:24px;font-size:14px;outline:none;transition:border 0.2s;" onfocus="this.style.borderColor='#00C853'" onblur="this.style.borderColor='#E0E0E0'">
+            <button onclick="sendMessage()" style="width:40px;height:40px;border:none;background:linear-gradient(135deg,#00C853,#69F0AE);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">&#10148;</button>
+        </div>
+    </div>
+
+    <script>
+        function toggleChatbot() {
+            var panel = document.getElementById('chatbotPanel');
+            if (panel.style.display === 'none' || panel.style.display === '') {
+                panel.style.display = 'flex';
+            } else {
+                panel.style.display = 'none';
+            }
+        }
+
+        function sendQuickReply(text) {
+            addMessage(text, 'user');
+            processBot(text);
+        }
+
+        function sendMessage() {
+            var input = document.getElementById('chatInput');
+            var text = input.value.trim();
+            if (text === '') return;
+            addMessage(text, 'user');
+            input.value = '';
+            processBot(text);
+        }
+
+        function addMessage(text, sender) {
+            var container = document.getElementById('chatMessages');
+            var div = document.createElement('div');
+            div.style.display = 'flex';
+            div.style.marginBottom = '12px';
+            div.style.justifyContent = sender === 'user' ? 'flex-end' : 'flex-start';
+            var bubble = document.createElement('div');
+            bubble.style.padding = '12px 16px';
+            bubble.style.maxWidth = '85%';
+            bubble.style.fontSize = '14px';
+            bubble.style.lineHeight = '1.5';
+            if (sender === 'user') {
+                bubble.style.background = 'linear-gradient(135deg, #00C853, #69F0AE)';
+                bubble.style.color = '#fff';
+                bubble.style.borderRadius = '16px 4px 16px 16px';
+            } else {
+                bubble.style.background = '#fff';
+                bubble.style.color = '#37474F';
+                bubble.style.borderRadius = '4px 16px 16px 16px';
+                bubble.style.boxShadow = '0 1px 4px rgba(0,0,0,0.06)';
+            }
+            bubble.innerHTML = text;
+            div.appendChild(bubble);
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function processBot(userText) {
+            var lower = userText.toLowerCase();
+            var reply = '';
+
+            if (lower.includes('seminar') && (lower.includes('available') || lower.includes('list') || lower.includes('what'))) {
+                reply = 'We currently have seminars for various EV models including BYD, Tesla, and Panasonic vehicles. '
+                      + 'Visit our <a href="/seminar/vehicles" style="color:#00C853;font-weight:600;">Seminars page</a> to see all available sessions.';
+            }
+            else if (lower.includes('register') || lower.includes('sign up') || lower.includes('book')) {
+                reply = 'To register for a seminar:<br>'
+                      + '1. Create an account or login<br>'
+                      + '2. Browse available seminars<br>'
+                      + '3. Click "Register for Seminar"<br>'
+                      + '4. Select number of seats (max 2)<br>'
+                      + '5. Confirm your registration<br><br>'
+                      + 'A confirmation email will be sent after registration.';
+            }
+            else if (lower.includes('cancel')) {
+                reply = 'To cancel a booking:<br>'
+                      + '1. Go to <a href="/seminar/history" style="color:#00C853;font-weight:600;">My Bookings</a><br>'
+                      + '2. Find the registration to cancel<br>'
+                      + '3. Click the "Cancel" button<br><br>'
+                      + 'The next person on the waitlist will be automatically promoted.';
+            }
+            else if (lower.includes('waitlist') || lower.includes('wait list') || lower.includes('waiting')) {
+                reply = 'When a seminar is full, new registrations are placed on a waitlist. '
+                      + 'If someone cancels, the first person on the waitlist will be automatically promoted to "Confirmed" and notified by email.';
+            }
+            else if (lower.includes('seat') || lower.includes('how many')) {
+                reply = 'Each customer can reserve a maximum of <strong>2 seats</strong> per seminar. '
+                      + 'Each seminar has a limited number of seats (typically 50).';
+            }
+            else if (lower.includes('price') || lower.includes('cost') || lower.includes('fee')) {
+                reply = 'The seminar itself is <strong>free of charge</strong>. '
+                      + 'Prices shown refer to the EV vehicle prices for reference.';
+            }
+            else if (lower.includes('contact') || lower.includes('email') || lower.includes('phone')) {
+                reply = 'You can reach us at:<br>'
+                      + 'Email: info@evseminar.com<br>'
+                      + 'Phone: +852 2766 5111<br>'
+                      + 'Address: PolyU, Hung Hom, Kowloon, HK';
+            }
+            else if (lower.includes('hello') || lower.includes('hi') || lower.includes('hey')) {
+                reply = 'Hello! How can I assist you today? You can ask me about:<br>'
+                      + '- Available seminars<br>'
+                      + '- How to register<br>'
+                      + '- Cancellation policy<br>'
+                      + '- Waitlist information';
+            }
+            else if (lower.includes('thank')) {
+                reply = "You're welcome! If you have any other questions, feel free to ask.";
+            }
+            else {
+                reply = "I'm sorry, I didn't quite understand that. Here are some things I can help with:"
+                      + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">'
+                      + '<button onclick="sendQuickReply(\'What seminars are available?\')" style="padding:6px 12px;border:1px solid #00C853;background:#E8F5E9;color:#2E7D32;border-radius:20px;font-size:12px;cursor:pointer;font-weight:500;">Available Seminars</button>'
+                      + '<button onclick="sendQuickReply(\'How to register?\')" style="padding:6px 12px;border:1px solid #00C853;background:#E8F5E9;color:#2E7D32;border-radius:20px;font-size:12px;cursor:pointer;font-weight:500;">How to Register</button>'
+                      + '<button onclick="sendQuickReply(\'How to cancel?\')" style="padding:6px 12px;border:1px solid #00C853;background:#E8F5E9;color:#2E7D32;border-radius:20px;font-size:12px;cursor:pointer;font-weight:500;">Cancel Booking</button>'
+                      + '<button onclick="sendQuickReply(\'What is the waitlist?\')" style="padding:6px 12px;border:1px solid #00C853;background:#E8F5E9;color:#2E7D32;border-radius:20px;font-size:12px;cursor:pointer;font-weight:500;">Waitlist Info</button>'
+                      + '</div>';
+            }
+
+            setTimeout(function() {
+                addMessage(reply, 'bot');
+            }, 600);
+        }
+    </script>
+</div>
+
+</html>

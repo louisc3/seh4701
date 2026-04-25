@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - EV Seminar</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <div class="container" style="padding-top: 40px; padding-bottom: 60px;">
+        <h2 class="page-title">My Booking History</h2>
+
+        <!-- Success/Error Messages -->
+        <div th:if="${message}" class="alert alert-success">
+            <span>&#10004;</span> <span th:text="${message}">Success</span>
+        </div>
+
+        <!-- Has Registrations -->
+        <div th:if="${registrations != null and !registrations.isEmpty()}" class="table-wrapper" style="background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); overflow: hidden;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #1B2631; color: #fff;">
+                        <th style="padding: 14px 16px; text-align: left; font-weight: 600;">Reg. ID</th>
+                        <th style="padding: 14px 16px; text-align: left; font-weight: 600;">EV Model</th>
+                        <th style="padding: 14px 16px; text-align: left; font-weight: 600;">Seminar Date</th>
+                        <th style="padding: 14px 16px; text-align: center; font-weight: 600;">Seats</th>
+                        <th style="padding: 14px 16px; text-align: center; font-weight: 600;">Status</th>
+                        <th style="padding: 14px 16px; text-align: left; font-weight: 600;">Registered On</th>
+                        <th style="padding: 14px 16px; text-align: center; font-weight: 600;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="reg, iter : ${registrations}"
+                        th:style="${iter.odd} ? 'background: #FAFAFA;' : 'background: #fff;'">
+                        <td style="padding: 14px 16px; font-weight: 600; color: #1B2631;" th:text="'#' + ${reg.registrationId}">#1</td>
+                        <td style="padding: 14px 16px;" th:text="${reg.vehicle.modelNumber}">Model</td>
+                        <td style="padding: 14px 16px; color: #607D8B;" th:text="${#temporals.format(reg.vehicle.seminarDate, 'yyyy-MM-dd HH:mm')}">Date</td>
+                        <td style="padding: 14px 16px; text-align: center; font-weight: 600;" th:text="${reg.seatsReserved}">1</td>
+                        <td style="padding: 14px 16px; text-align: center;">
+                            <span th:if="${reg.status == 'Success'}"
+                                  style="display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #E8F5E9; color: #2E7D32;">
+                                Confirmed
+                            </span>
+                            <span th:if="${reg.status == 'Wait'}"
+                                  style="display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #FFF3E0; color: #E65100;">
+                                Waitlist
+                            </span>
+                            <span th:if="${reg.status == 'Cancel'}"
+                                  style="display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; background: #FFEBEE; color: #C62828;">
+                                Cancelled
+                            </span>
+                        </td>
+                        <td style="padding: 14px 16px; color: #607D8B;" th:text="${#temporals.format(reg.registrationDate, 'yyyy-MM-dd HH:mm')}">Date</td>
+                        <td style="padding: 14px 16px; text-align: center;">
+                            <form th:if="${reg.status != 'Cancel'}"
+                                  th:action="@{/seminar/cancel/{id}(id=${reg.registrationId})}" method="post"
+                                  onsubmit="return confirm('Are you sure you want to cancel this registration?');">
+                                <button type="submit"
+                                        style="padding: 6px 18px; border: 1px solid #EF5350; background: #fff; color: #EF5350; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s;"
+                                        onmouseover="this.style.background='#EF5350'; this.style.color='#fff';"
+                                        onmouseout="this.style.background='#fff'; this.style.color='#EF5350';">
+                                    Cancel
+                                </button>
+                            </form>
+                            <span th:if="${reg.status == 'Cancel'}" style="color: #BDBDBD; font-size: 13px;">--</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- No Registrations -->
+        <div th:if="${registrations == null or registrations.isEmpty()}" class="card empty-state" style="text-align: center; padding: 60px 40px;">
+            <div style="font-size: 56px; margin-bottom: 16px;">&#128196;</div>
+            <h3 style="color: #455A64; margin-bottom: 8px;">No Bookings Yet</h3>
+            <p style="color: #90A4AE; margin-bottom: 24px;">You haven't registered for any seminars yet.</p>
+            <a th:href="@{/seminar/vehicles}" class="btn btn-primary" style="display: inline-block;">
+                Browse Seminars &rarr;
+            </a>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+    <!-- Chatbot Widget -->
+    <div th:replace="~{fragments/chatbot :: chatbot}"></div>
+</body>
+</html>

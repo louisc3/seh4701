@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<!-- Navbar Fragment -->
+<nav th:fragment="navbar" class="navbar">
+    <div class="brand">
+        <a href="/" style="color:#fff;text-decoration:none;display:flex;align-items:center;gap:8px;">
+            <span style="display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background:linear-gradient(135deg,#00C853,#69F0AE);border-radius:8px;font-size:16px;">&#9889;</span>
+            <span style="font-weight:800;font-size:18px;">EV<span style="font-weight:400;color:#B0BEC5;"> Seminar</span></span>
+        </a>
+    </div>
+    <ul class="nav-links">
+        <li><a th:href="@{/}" th:classappend="${currentPage == 'home'} ? 'active'">Home</a></li>
+        <li><a th:href="@{/seminar/vehicles}" th:classappend="${currentPage == 'vehicles'} ? 'active'">Seminars</a></li>
+        <li th:if="${session.loggedInCustomer != null}">
+            <a th:href="@{/seminar/history}" th:classappend="${currentPage == 'history'} ? 'active'">My Bookings</a>
+        </li>
+        <li th:if="${session.loggedInCustomer == null}">
+            <a th:href="@{/customer/login}" th:classappend="${currentPage == 'login'} ? 'active'">Sign In</a>
+        </li>
+        <li th:if="${session.loggedInCustomer == null}">
+            <a th:href="@{/customer/register}" class="nav-btn-register" th:classappend="${currentPage == 'register'} ? 'active'">Get Started</a>
+        </li>
+        <li th:if="${session.loggedInCustomer != null}">
+            <span style="color:#90A4AE;padding:8px 0;font-size:14px;">
+                Hi, <span style="color:#fff;font-weight:600;" th:text="${session.loggedInCustomer.firstName}">User</span>
+            </span>
+        </li>
+        <li th:if="${session.loggedInCustomer != null}">
+            <a th:href="@{/customer/logout}" style="color:#EF5350;">Logout</a>
+        </li>
+    </ul>
+</nav>
+
+<!-- Footer Fragment -->
+<footer th:fragment="footer" class="footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <span style="font-weight:700;color:#fff;">EV Seminar</span>
+            <span style="color:#78909C;font-size:13px;margin-left:8px;">&copy; 2026 SEHS4701 Group B01_G06</span>
+        </div>
+        <div class="footer-links">
+            <a href="/">Home</a>
+            <a href="/seminar/vehicles">Seminars</a>
+            <a href="/customer/login">Sign In</a>
+        </div>
+    </div>
+</footer>
+
+</html>

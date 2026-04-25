@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - EV Seminar</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* ========================================
+           Admin Dashboard - Matching Main Site Theme
+           Dark Navy (#1A1A2E ) + Orange (#F57C00) Accent
+           ======================================== */
+
+        body {
+            background: #1A1A2E;
+            color: #E0E0E0;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+        }
+
+        /* --- Admin Navbar --- */
+        .admin-nav {
+            background: #16213E;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+            border-bottom: 2px solid #F57C00;
+        }
+        .admin-nav .brand {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .admin-nav .brand span { color: #F57C00; }
+        .admin-nav .nav-links {
+            display: flex; gap: 8px; list-style: none; margin: 0; padding: 0;
+        }
+        .admin-nav .nav-links a {
+            color: #B0BEC5; text-decoration: none; padding: 8px 18px;
+            border-radius: 6px; font-size: 14px; font-weight: 500; transition: all 0.2s;
+        }
+        .admin-nav .nav-links a:hover { color: #fff; background: rgba(245,124,0,0.12); }
+        .admin-nav .nav-links a.active { color: #F57C00; background: rgba(245,124,0,0.12); }
+        .admin-nav .nav-links a.exit { color: #EF5350; }
+        .admin-nav .nav-links a.exit:hover { background: rgba(239,83,80,0.12); }
+
+        /* --- Main Container --- */
+        .admin-container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+        .admin-title {
+            font-size: 26px; font-weight: 700; color: #FFFFFF;
+            margin-bottom: 28px; font-family: 'Space Grotesk', sans-serif;
+        }
+        .admin-title::after {
+            content: ''; display: block; width: 50px; height: 3px;
+            background: #F57C00; margin-top: 8px; border-radius: 2px;
+        }
+
+        /* --- Statistics Cards --- */
+        .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 36px; }
+        .stat-card {
+            background: #16213E; border-radius: 12px; padding: 24px;
+            border: 1px solid rgba(245,124,0,0.15); position: relative; overflow: hidden;
+        }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+        .stat-card:nth-child(1)::before { background: #42A5F5; }
+        .stat-card:nth-child(2)::before { background: #F57C00; }
+        .stat-card:nth-child(3)::before { background: #66BB6A; }
+        .stat-card:nth-child(4)::before { background: #EF5350; }
+        .stat-card .stat-number {
+            font-size: 34px; font-weight: 800; margin-bottom: 4px;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .stat-card .stat-label {
+            font-size: 13px; color: #90A4AE; font-weight: 500;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+
+        /* --- Tab Navigation --- */
+        .tab-nav {
+            display: flex; gap: 4px; margin-bottom: 0;
+            border-bottom: 2px solid rgba(255,255,255,0.06); padding-bottom: 0;
+        }
+        .tab-nav button {
+            padding: 12px 24px; border: none; background: none; font-size: 14px;
+            cursor: pointer; color: #90A4AE; border-bottom: 2px solid transparent;
+            margin-bottom: -2px; font-weight: 500; transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-nav button:hover { color: #FFB74D; }
+        .tab-nav button.active { color: #F57C00; border-bottom-color: #F57C00; font-weight: 600; }
+        .tab-content { display: none; padding-top: 20px; }
+        .tab-content.active { display: block; }
+
+        /* --- Data Tables --- */
+        .admin-table {
+            width: 100%; border-collapse: collapse; background: #16213E;
+            border-radius: 12px; overflow: hidden; border: 1px solid rgba(245,124,0,0.1);
+        }
+        .admin-table thead tr { background: #0F3460; }
+        .admin-table th {
+            padding: 14px 16px; text-align: left; font-size: 12px;
+            text-transform: uppercase; letter-spacing: 0.8px; color: #F57C00;
+            font-weight: 600; border-bottom: 1px solid rgba(245,124,0,0.2);
+        }
+        .admin-table td {
+            padding: 14px 16px; border-top: 1px solid rgba(255,255,255,0.04);
+            font-size: 14px; color: #CFD8DC;
+        }
+        .admin-table tbody tr:hover { background: rgba(245,124,0,0.05); }
+        .admin-table tbody tr:nth-child(even) { background: rgba(15,52,96,0.3); }
+        .admin-table tbody tr:nth-child(even):hover { background: rgba(245,124,0,0.05); }
+
+        /* --- Status Badges --- */
+        .badge-sm {
+            display: inline-block; padding: 4px 14px; border-radius: 20px;
+            font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+        }
+        .badge-sm.confirmed { background: rgba(102,187,106,0.15); color: #81C784; border: 1px solid rgba(102,187,106,0.25); }
+        .badge-sm.waitlist { background: rgba(245,124,0,0.15); color: #FFB74D; border: 1px solid rgba(245,124,0,0.25); }
+        .badge-sm.cancelled { background: rgba(239,83,80,0.15); color: #EF9A9A; border: 1px solid rgba(239,83,80,0.25); }
+        .badge-sm.yes { background: rgba(102,187,106,0.15); color: #81C784; border: 1px solid rgba(102,187,106,0.25); }
+        .badge-sm.no { background: rgba(239,83,80,0.15); color: #EF9A9A; border: 1px solid rgba(239,83,80,0.25); }
+
+        /* --- Add Vehicle Form --- */
+        .add-section {
+            margin-top: 36px; padding-top: 36px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .add-section-title {
+            font-size: 20px; font-weight: 700; color: #FFFFFF;
+            margin-bottom: 20px; font-family: 'Space Grotesk', sans-serif;
+        }
+        .add-section-title::after {
+            content: ''; display: block; width: 40px; height: 3px;
+            background: #66BB6A; margin-top: 6px; border-radius: 2px;
+        }
+        .add-form {
+            background: #16213E; border-radius: 12px; padding: 28px;
+            border: 1px solid rgba(245,124,0,0.15);
+        }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-grid .full-width { grid-column: 1 / -1; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label {
+            font-size: 12px; text-transform: uppercase; letter-spacing: 0.8px;
+            color: #90A4AE; font-weight: 600; margin-bottom: 8px;
+        }
+        .form-group label .required { color: #EF5350; margin-left: 2px; }
+        .form-group input, .form-group textarea {
+            background: #0F3460; border: 1px solid rgba(245,124,0,0.15);
+            border-radius: 8px; padding: 12px 14px; color: #E0E0E0;
+            font-size: 14px; font-family: 'Inter', sans-serif;
+            outline: none; transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group textarea:focus { border-color: #F57C00; }
+        .form-group input::placeholder, .form-group textarea::placeholder { color: #546E7A; }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .form-actions { margin-top: 24px; display: flex; gap: 12px; align-items: center; }
+        .btn-add {
+            background: #F57C00; color: #fff; border: none; padding: 12px 32px;
+            border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+            font-family: 'Inter', sans-serif; transition: background 0.2s;
+        }
+        .btn-add:hover { background: #E65100; }
+        .btn-cancel {
+            background: none; color: #90A4AE; border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 500;
+            cursor: pointer; font-family: 'Inter', sans-serif; transition: all 0.2s;
+        }
+        .btn-cancel:hover { color: #fff; border-color: rgba(255,255,255,0.2); }
+        .btn-toggle-form {
+            background: #66BB6A; color: #fff; border: none; padding: 10px 24px;
+            border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+            font-family: 'Inter', sans-serif; transition: background 0.2s; margin-bottom: 20px;
+        }
+        .btn-toggle-form:hover { background: #43A047; }
+        .alert {
+            padding: 14px 20px; border-radius: 8px; margin-bottom: 20px;
+            font-size: 14px; font-weight: 500;
+        }
+        .alert-success { background: rgba(102,187,106,0.15); color: #81C784; border: 1px solid rgba(102,187,106,0.25); }
+        .alert-error { background: rgba(239,83,80,0.15); color: #EF9A9A; border: 1px solid rgba(239,83,80,0.25); }
+
+        /* --- Responsive --- */
+        @media (max-width: 768px) {
+            .stat-grid { grid-template-columns: repeat(2, 1fr); }
+            .form-grid { grid-template-columns: 1fr; }
+            .admin-nav { padding: 0 16px; }
+            .admin-container { padding: 20px 16px; }
+        }
+    </style>
+</head>
+<body>
+<!-- Admin Navbar -->
+<nav class="admin-nav">
+    <div class="brand"><span>EV</span> Admin Panel</div>
+    <ul class="nav-links">
+        <li><a href="/admin/dashboard" class="active">Dashboard</a></li>
+        <li><a href="/" class="exit">Back to Site</a></li>
+    </ul>
+</nav>
+
+<div class="admin-container">
+    <h2 class="admin-title">Dashboard Overview</h2>
+
+    <!-- Statistics Cards -->
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="stat-number" style="color: #42A5F5;" th:text="${totalCustomers != null} ? ${totalCustomers} : '0'">0</div>
+            <div class="stat-label">Total Customers</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" style="color: #F57C00;" th:text="${totalRegistrations != null} ? ${totalRegistrations} : '0'">0</div>
+            <div class="stat-label">Total Registrations</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" style="color: #66BB6A;" th:text="${totalVehicles != null} ? ${totalVehicles} : '0'">0</div>
+            <div class="stat-label">EV Seminars</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" style="color: #EF5350;" th:text="${waitlistCount != null} ? ${waitlistCount} : '0'">0</div>
+            <div class="stat-label">On Waitlist</div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tab-nav">
+        <button class="active" onclick="showTab('recent-reg', this)">Recent Registrations</button>
+        <button onclick="showTab('customers', this)">Customers</button>
+        <button onclick="showTab('seminars', this)">Seminars</button>
+    </div>
+
+    <!-- Recent Registrations Tab -->
+    <div class="tab-content active" id="recent-reg">
+        <table class="admin-table">
+            <thead>
+            <tr><th>ID</th><th>Customer</th><th>EV Model</th><th>Seats</th><th>Status</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="reg : ${recentRegistrations}">
+                <td style="font-weight:600;color:#fff;" th:text="'#'+${reg.registrationId}">#1</td>
+                <td th:text="${reg.customer.firstName+' '+reg.customer.lastName}">Name</td>
+                <td th:text="${reg.vehicle.modelNumber}">Model</td>
+                <td th:text="${reg.seatsReserved}">1</td>
+                <td>
+                    <span class="badge-sm confirmed" th:if="${reg.status=='Success'}">Confirmed</span>
+                    <span class="badge-sm waitlist" th:if="${reg.status=='Wait'}">Waitlist</span>
+                    <span class="badge-sm cancelled" th:if="${reg.status=='Cancel'}">Cancelled</span>
+                </td>
+                <td style="color:#90A4AE;" th:text="${#temporals.format(reg.registrationDate,'yyyy-MM-dd HH:mm')}">Date</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Customers Tab -->
+    <div class="tab-content" id="customers">
+        <table class="admin-table">
+            <thead>
+            <tr><th>ID</th><th>Name</th><th>Type</th><th>Email</th><th>Phone</th><th>Verified</th><th>Joined</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="cust : ${allCustomers}">
+                <td style="font-weight:600;color:#fff;" th:text="'#'+${cust.customerId}">#1</td>
+                <td th:text="${cust.firstName+' '+cust.lastName}">Name</td>
+                <td th:text="${cust.customerType}">Type</td>
+                <td style="color:#42A5F5;" th:text="${cust.email}">Email</td>
+                <td th:text="${cust.telephone}">Phone</td>
+                <td>
+                    <span class="badge-sm yes" th:if="${cust.isVerified}">Yes</span>
+                    <span class="badge-sm no" th:if="${!cust.isVerified}">No</span>
+                </td>
+                <td style="color:#90A4AE;" th:text="${#temporals.format(cust.createdAt,'yyyy-MM-dd')}">Date</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Seminars Tab -->
+    <div class="tab-content" id="seminars">
+        <table class="admin-table">
+            <thead>
+            <tr><th>ID</th><th>Model</th><th>Price (HK$)</th><th>Seminar Date</th><th>Max Seats</th></tr>
+            </thead>
+            <tbody>
+
+            <tr th:each="v : ${allVehicles}">
+                <td style="font-weight:600;color:#fff;" th:text="'#'+${v.vehicleId}">#1</td>
+                <td th:text="${v.modelNumber}">Model</td>
+                <td style="color:#F57C00;" th:text="${#numbers.formatDecimal(v.unitPrice,1,0)}">0</td>
+                <td style="color:#90A4AE;" th:text="${#temporals.format(v.seminarDate,'yyyy-MM-dd HH:mm')}">Date</td>
+                <td>
+    <span class="badge-sm confirmed"
+          th:if="${v.seminarDate.isAfter(T(java.time.LocalDateTime).now())}">Active</span>
+                    <span class="badge-sm cancelled"
+                          th:if="${!v.seminarDate.isAfter(T(java.time.LocalDateTime).now())}">Expired</span>
+                </td>
+                <td th:text="${v.maxSeats}">50</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ========== Add New Vehicle Section ========== -->
+    <div class="add-section">
+        <h3 class="add-section-title">Manage Products</h3>
+
+        <!-- Success / Error Messages -->
+        <div class="alert alert-success" th:if="${addSuccess}" th:text="${addSuccess}">Success</div>
+        <div class="alert alert-error" th:if="${addError}" th:text="${addError}">Error</div>
+
+        <!-- Toggle Button -->
+        <button class="btn-toggle-form" onclick="toggleAddForm()">+ Add New EV Seminar</button>
+
+        <!-- Add Vehicle Form -->
+        <div class="add-form" id="addVehicleForm"
+             th:style="${showAddForm} ? 'display:block' : 'display:none'">
+            <form th:action="@{/admin/addVehicle}" method="post" th:object="${newVehicle}">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Model Number <span class="required">*</span></label>
+                        <input type="text" th:field="*{modelNumber}" placeholder="e.g. EV-SPORT-X1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Unit Price (HK$) <span class="required">*</span></label>
+                        <input type="number" th:field="*{unitPrice}" placeholder="e.g. 95000" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Seminar Date & Time <span class="required">*</span></label>
+                        <input type="datetime-local" th:field="*{seminarDate}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Max Seats <span class="required">*</span></label>
+                        <input type="number" th:field="*{maxSeats}" placeholder="e.g. 5" min="1" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Description <span class="required">*</span></label>
+                        <textarea th:field="*{description}" placeholder="Brief description of the EV model..." required></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Feature Functions <span class="required">*</span></label>
+                        <textarea th:field="*{featureFunctions}" placeholder="e.g. Full Self-Driving, Panoramic Roof, Fast Charging" required></textarea>
+                    </div>
+                    <div class="form-group full-width">
+                        <label>Picture URL (optional)</label>
+                        <input type="text" th:field="*{pictureUrl}" placeholder="e.g. /images/ev-sport-x1.png (leave blank for default)">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-add">Add Vehicle</button>
+                    <button type="button" class="btn-cancel" onclick="toggleAddForm()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function showTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.remove('active'); });
+        document.querySelectorAll('.tab-nav button').forEach(function(el) { el.classList.remove('active'); });
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+    function toggleAddForm() {
+        var form = document.getElementById('addVehicleForm');
+        if (form.style.display === 'none' || form.style.display === '') {
+            form.style.display = 'block';
+        } else {
+            form.style.display = 'none';
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register for Seminar - EV Seminar</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+    <div class="container" style="max-width: 640px; padding-top: 40px; padding-bottom: 60px;">
+        <!-- Error Message -->
+        <div th:if="${error}" class="alert alert-danger" style="margin-bottom: 20px;">
+            <span>&#9888;</span> <span th:text="${error}">Error</span>
+        </div>
+
+        <!-- Seminar Summary Header -->
+        <div class="card" style="margin-bottom: 24px; padding: 28px; border-left: 4px solid #00C853;">
+            <h3 style="margin: 0 0 12px 0; color: #1B2631;">Seminar Registration</h3>
+            <p style="color: #607D8B; margin: 0;">
+                You are registering for the EV seminar. Each customer can reserve up to <strong>2 seats</strong>.
+            </p>
+        </div>
+
+        <!-- Registration Form -->
+        <div class="card" style="padding: 32px;">
+            <form th:action="@{/seminar/register}" method="post">
+                <input type="hidden" name="vehicleId" th:value="${vehicleId}">
+
+                <div class="form-group">
+                    <label>Number of Seats</label>
+                    <div style="display: flex; gap: 16px; margin-top: 8px;">
+                        <label class="seat-option" style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; border: 2px solid #E0E0E0; border-radius: 10px; cursor: pointer; transition: all 0.2s; text-align: center; font-weight: 600;">
+                            <input type="radio" name="seats" value="1" checked style="display:none;">
+                            <span>1 Seat</span>
+                        </label>
+                        <label class="seat-option" style="flex: 1; display: flex; align-items: center; justify-content: center; padding: 16px; border: 2px solid #E0E0E0; border-radius: 10px; cursor: pointer; transition: all 0.2s; text-align: center; font-weight: 600;">
+                            <input type="radio" name="seats" value="2" style="display:none;">
+                            <span>2 Seats</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="alert alert-info" style="margin-top: 20px;">
+                    <span>&#128161;</span>
+                    <span>If all seats are taken, you will be placed on the <strong>waitlist</strong> and notified by email when a seat becomes available.</span>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 28px;">
+                    <a th:href="@{/seminar/vehicles}" class="btn btn-secondary" style="flex: 0 0 auto; padding: 12px 24px;">
+                        &larr; Back
+                    </a>
+                    <button type="submit" class="btn btn-primary btn-lg" style="flex: 1;">
+                        Confirm Registration &rarr;
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+
+    <script>
+        // Seat selector interaction
+        document.querySelectorAll('.seat-option').forEach(function(option) {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.seat-option').forEach(function(o) {
+                    o.style.borderColor = '#E0E0E0';
+                    o.style.background = '#fff';
+                    o.style.color = '#333';
+                });
+                this.style.borderColor = '#00C853';
+                this.style.background = '#E8F5E9';
+                this.style.color = '#00C853';
+            });
+        });
+        // Set initial selected state
+        document.querySelector('.seat-option').click();
+    </script>
+</body>
+</html>
